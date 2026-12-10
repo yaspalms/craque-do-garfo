@@ -31,6 +31,39 @@ body{background:radial-gradient(ellipse at 50% 0,#153759 0,transparent 44%),var(
 @keyframes stadium-line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes stadium-cta{from{transform:translateY(6px);opacity:.8}to{transform:translateY(0);opacity:1}}
 @media(prefers-reduced-motion:reduce){.cover-hero,.cover-hero *,.cover-hero *::before,.cover-hero *::after,.kickoff-challenge,.footer.kickoff-footer .next,.footer.kickoff-footer .next::after{animation:none!important}.kickoff-lights,.kickoff-sweep,.footer.kickoff-footer .next::after{display:none}}
+
+/* V8 — transições de partida e comemoração, sem dependências externas. */
+#app.match-arrival > .hero:not(.cover-hero):not(.champion),#app.match-arrival > h2,#app.match-arrival > .panel,#app.match-arrival > details{animation:match-enter .48s cubic-bezier(.18,.75,.25,1) both}
+#app.match-arrival > .grid:not(.staff-final) > *{animation:card-enter .48s cubic-bezier(.2,.8,.25,1) both;animation-delay:var(--arrival-delay,0ms)}
+#app.match-arrival > .field{animation:match-enter .52s .08s both}
+#app.match-arrival[data-direction="back"]{--match-x:-17px}
+#app.match-arrival{--match-x:17px}
+@keyframes match-enter{from{opacity:.45;transform:translate(var(--match-x,0),12px)}to{opacity:1;transform:translate(0,0)}}
+@keyframes card-enter{from{opacity:.35;transform:translateY(14px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.match-wipe{position:fixed;inset:0;z-index:7;pointer-events:none;overflow:hidden}
+.match-wipe::before{content:'';position:absolute;inset:-15% -30%;background:linear-gradient(110deg,transparent 34%,#153b66b0 44%,#d6ff00a0 49%,#d6ff00d0 50%,#183b6660 54%,transparent 66%);transform:translateX(-115%);animation:match-wipe .46s ease-out both}
+.match-wipe.back::before{animation-name:match-wipe-back}
+@keyframes match-wipe{to{transform:translateX(115%)}}
+@keyframes match-wipe-back{from{transform:translateX(115%)}to{transform:translateX(-115%)}}
+.sheet{animation:sheet-arrival .22s ease-out both}
+@keyframes sheet-arrival{from{opacity:.5;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+#app .feedback{animation:card-enter .3s ease-out both}
+.btn:active:not(:disabled){transform:scale(.98)}
+.champion{background:radial-gradient(ellipse at 50% 40%,#c893405e,transparent 68%),linear-gradient(145deg,#06162e,#0b2342);box-shadow:0 0 30px #e5ca8320;border-color:#b99555}
+.champion .victory-rays{position:absolute;inset:-45%;z-index:-2;pointer-events:none;background:repeating-conic-gradient(from 0deg at 50% 50%,#f9d47713 0deg 10deg,transparent 10deg 29deg);animation:victory-rays 6s ease-out both;mask-image:radial-gradient(circle,#000 15%,transparent 66%)}
+.champion .trophy-back svg{opacity:.32;animation:victory-cup 1.15s cubic-bezier(.2,.8,.2,1) both, shine 3s 1.15s ease-in-out 2 alternate}
+.champion.victory-enter h1{animation:victory-title .8s .12s cubic-bezier(.18,.9,.3,1.3) both}
+.champion.victory-enter .eyebrow,.champion.victory-enter p{animation:card-enter .55s both;animation-delay:var(--arrival-delay,0ms)}
+@keyframes victory-title{from{opacity:.35;transform:scale(.72) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes victory-cup{from{opacity:.1;transform:scale(.65) translateY(35px)}to{opacity:.32;transform:scale(1) translateY(0)}}
+@keyframes victory-rays{from{transform:rotate(-18deg);opacity:.4}to{transform:rotate(20deg);opacity:1}}
+.victory-confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:18}
+.victory-confetti i{position:absolute;top:-25px;left:var(--x);width:var(--w);height:var(--h);background:var(--color);border-radius:1px;animation:confetti-fall var(--duration) var(--delay) cubic-bezier(.22,.55,.62,1) both}
+@keyframes confetti-fall{0%{transform:translate3d(0,-25px,0) rotate(0);opacity:0}8%{opacity:1}78%{opacity:1}100%{transform:translate3d(var(--drift),110vh,0) rotate(var(--spin));opacity:0}}
+#app .victory-reveal .slot,#app .victory-reveal .panel{animation:card-enter .52s cubic-bezier(.18,.75,.3,1) both;animation-delay:var(--arrival-delay,0ms)}
+#app .club-final.victory-reveal,#app .cert.victory-reveal{animation:card-enter .65s ease-out both}
+@media(prefers-reduced-motion:reduce){#app *,#app *::before,#app *::after,.sheet,.match-wipe::before,.victory-confetti i{animation:none!important;transition:none!important}.match-wipe,.victory-confetti{display:none!important}.btn:active{transform:none}}
+@media print{.match-wipe,.victory-confetti,.victory-rays{display:none!important}#app *{animation:none!important;transform:none!important}}
 </style></head><body><div class="wrap"><header><div class="top"><span class="brand"><img id="clubBadge" alt="" hidden> CRAQUE DO GARFO</span><span id="stepLabel" class="small"></span></div><div class="progress"><span id="progress"></span></div></header><main id="app"></main><div class="footlink">Educação Alimentar e Nutricional • Craque do Garfo<br><span id="refs"></span></div></div><div class="footer" id="footer"></div><div id="dialog" class="dialog" hidden role="dialog" aria-modal="true" aria-label="Ficha do jogador"><div id="sheet" class="sheet" tabindex="-1"></div></div><script>
 'use strict';
 // Cole aqui o link público do documento de referências após a revisão acadêmica.
@@ -114,7 +147,36 @@ function embedIcons(root){
  for(const node of nodes){let text=node.nodeValue,frag=document.createDocumentFragment(),last=0;iconPattern.lastIndex=0;for(const m of text.matchAll(iconPattern)){frag.append(document.createTextNode(text.slice(last,m.index)));let img=document.createElement('img');img.className='embedded-icon';img.src=embeddedIcons[Array.from(m[0])[0]];img.alt='';img.setAttribute('aria-hidden','true');frag.append(img);last=m.index+m[0].length}frag.append(document.createTextNode(text.slice(last)));node.replaceWith(frag)}
 }
 
-function render(scroll=false){let s=state.step;const badge=document.getElementById("clubBadge");badge.hidden=state.club<0;if(state.club>=0){badge.src=CLUBS[state.club][1];badge.alt=CLUBS[state.club][0]}document.getElementById('stepLabel').textContent=`${s+1}/${screens.length} • ${screens[s]}`;document.getElementById('progress').style.width=`${(s+1)/screens.length*100}%`;if(s===0)app.innerHTML=`<section class="hero cover-hero"><h1 id="heading" class="sr-only" tabindex="-1">Craque do Garfo</h1><div class="kickoff-stage"><img class="cover-image" src="${COVER_IMAGE}" alt="Craque do Garfo — escudo azul-marinho e verde-limão em um estádio"><div class="kickoff-lights" aria-hidden="true"></div><div class="kickoff-sweep" aria-hidden="true"></div></div><div class="kickoff-ribbon"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#fff" stroke="#d6ff00" stroke-width="2"/><path d="M16 9l6 4-2 7h-8l-2-7zM16 2v7M2.7 12l7.3 1M29.3 12L22 13M7 26l5-6M25 26l-5-6" fill="#102e50" stroke="#102e50" stroke-width="1.7"/></svg><span>ENTRADA EM CAMPO</span></div><div class="cover-copy"><div class="eyebrow">Modo carreira • Educação alimentar</div><p>Escale seus alimentos... quer dizer, jogadores!</p><p>Planeje sua refeição... ops, escalação!</p><p>E conquiste o título de campeão da alimentação... <b>DO BRASILEIRÃO!</b></p><div class="pill">4-3-3 • Monte sua seleção</div></div></section><div class="panel kickoff-challenge"><b>Seu desafio</b><p>Conheça os alimentos, monte o time, analise as jogadas e levante a taça.</p><p class="note">Jogo educativo, sem necessidade de login. As escolhas ficam neste navegador.</p></div>`;else if(s===1)app.innerHTML=clubPage();else if(s===2)app.innerHTML=hero('Vestiário','Opa, craque! Chegou a hora da decisão...',`<p>Hoje você vai assumir o comando da sua própria seleção. Pega o papel, a caneta e prepara a estratégia, treinador!</p><p>Não precisa de milhões de dólares pra contratar os jogadores. Aqui, os craques são os nutrientes e os alimentos do dia a dia.</p><p><b>O apito inicial tá nas suas mãos!</b></p>`,'📋');else if(s===3)app.innerHTML=hero('Quadro tático','E aí, treinador, qual é a sua estratégia?',`<p>A formação é 4-3-3. Cada posição representa um grupo de nutrientes. Leia as fichas de todos os jogadores e escolha os titulares.</p>`)+field()+`<div class="panel">${groups.map(g=>`<p><b>${g.need} • ${g.name}</b> — ${g.topic}</p>`).join('')}</div>`;else if(s<10)app.innerHTML=groupPage(groups[s-4]);else if(s<14)app.innerHTML=(s===10?hero('Os bastidores do jogo','Ô, Ancelotti! Achou que era só escalar o time e partir pro abraço?!','<p>Até os maiores times precisam de uma comissão técnica de respeito! Conheça a função de cada profissional e escolha os personagens.</p>'):'')+staffPage(s-10);else if(s===14)app.innerHTML=market();else if(s===15)app.innerHTML=quizPage();else app.innerHTML=finalPage();nav();footer.classList.toggle("kickoff-footer",s===0);embedIcons(app);embedIcons(footer);save();if(scroll){window.scrollTo(0,0);document.querySelector('#heading, main h2')?.focus({preventScroll:true})}}
+
+let lastAnimatedStep=-1,lastAnimatedQuestion=-1,victoryObserver=null;
+const motionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
+function runMatchAnimations(){
+ const s=state.step,previous=lastAnimatedStep,changed=s!==previous,quizChanged=s===15&&state.q!==lastAnimatedQuestion;
+ lastAnimatedStep=s;lastAnimatedQuestion=state.q;
+ app.classList.remove('match-arrival');
+ if(!changed&&!quizChanged)return;
+ victoryObserver?.disconnect();victoryObserver=null;
+ document.querySelectorAll('.match-wipe,.victory-confetti').forEach(el=>el.remove());
+ if(motionPreference.matches)return;
+ if(s!==0){
+  app.dataset.direction=previous>s?'back':'forward';
+  app.querySelectorAll(':scope > .grid > *').forEach((el,i)=>el.style.setProperty('--arrival-delay',Math.min(i,6)*45+'ms'));
+  app.classList.add('match-arrival');
+  if(previous>=0&&changed&&s!==16){const wipe=document.createElement('div');wipe.className='match-wipe'+(previous>s?' back':'');wipe.setAttribute('aria-hidden','true');document.body.append(wipe);setTimeout(()=>wipe.remove(),520)}
+ }
+ if(s!==16)return;
+ const champion=app.querySelector('.champion');
+ if(champion){champion.classList.add('victory-enter');const rays=document.createElement('div');rays.className='victory-rays';rays.setAttribute('aria-hidden','true');champion.prepend(rays);champion.querySelectorAll('.eyebrow,p').forEach((el,i)=>el.style.setProperty('--arrival-delay',(80+i*110)+'ms'))}
+ const confetti=document.createElement('div');confetti.className='victory-confetti';confetti.setAttribute('aria-hidden','true');
+ const colors=['#e5ca83','#ffdc66','#d6ff00','#fff','#73b7ff','#255ca0'];
+ for(let i=0;i<64;i++){const p=document.createElement('i');const rand=Math.random;const x=rand()*100;const props={'--x':x+'%','--w':(5+rand()*6)+'px','--h':(8+rand()*9)+'px','--color':colors[i%colors.length],'--duration':(2.8+rand()*1.9)+'s','--delay':rand()*.65+'s','--drift':((rand()-.5)*180)+'px','--spin':((rand()<.5?-1:1)*(300+rand()*740))+'deg'};Object.entries(props).forEach(([k,v])=>p.style.setProperty(k,v));confetti.append(p)}
+ document.body.append(confetti);setTimeout(()=>confetti.remove(),5500);
+ const sections=app.querySelectorAll('.club-final,.field,.staff-final,.cert');
+ function reveal(el){el.querySelectorAll('.slot,.panel').forEach((item,i)=>item.style.setProperty('--arrival-delay',Math.min(i,10)*65+'ms'));el.classList.add('victory-reveal')}
+ if('IntersectionObserver' in window){victoryObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){reveal(entry.target);victoryObserver?.unobserve(entry.target)}})},{threshold:.08});sections.forEach(el=>victoryObserver.observe(el))}else sections.forEach(reveal);
+}
+
+function render(scroll=false){let s=state.step;const badge=document.getElementById("clubBadge");badge.hidden=state.club<0;if(state.club>=0){badge.src=CLUBS[state.club][1];badge.alt=CLUBS[state.club][0]}document.getElementById('stepLabel').textContent=`${s+1}/${screens.length} • ${screens[s]}`;document.getElementById('progress').style.width=`${(s+1)/screens.length*100}%`;if(s===0)app.innerHTML=`<section class="hero cover-hero"><h1 id="heading" class="sr-only" tabindex="-1">Craque do Garfo</h1><div class="kickoff-stage"><img class="cover-image" src="${COVER_IMAGE}" alt="Craque do Garfo — escudo azul-marinho e verde-limão em um estádio"><div class="kickoff-lights" aria-hidden="true"></div><div class="kickoff-sweep" aria-hidden="true"></div></div><div class="kickoff-ribbon"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#fff" stroke="#d6ff00" stroke-width="2"/><path d="M16 9l6 4-2 7h-8l-2-7zM16 2v7M2.7 12l7.3 1M29.3 12L22 13M7 26l5-6M25 26l-5-6" fill="#102e50" stroke="#102e50" stroke-width="1.7"/></svg><span>ENTRADA EM CAMPO</span></div><div class="cover-copy"><div class="eyebrow">Modo carreira • Educação alimentar</div><p>Escale seus alimentos... quer dizer, jogadores!</p><p>Planeje sua refeição... ops, escalação!</p><p>E conquiste o título de campeão da alimentação... <b>DO BRASILEIRÃO!</b></p><div class="pill">4-3-3 • Monte sua seleção</div></div></section>`;else if(s===1)app.innerHTML=clubPage();else if(s===2)app.innerHTML=hero('Vestiário','Opa, craque! Chegou a hora da decisão...',`<p>Hoje você vai assumir o comando da sua própria seleção. Pega o papel, a caneta e prepara a estratégia, treinador!</p><p>Não precisa de milhões de dólares pra contratar os jogadores. Aqui, os craques são os nutrientes e os alimentos do dia a dia.</p><p><b>O apito inicial tá nas suas mãos!</b></p>`,'📋');else if(s===3)app.innerHTML=hero('Quadro tático','E aí, treinador, qual é a sua estratégia?',`<p>A formação é 4-3-3. Cada posição representa um grupo de nutrientes. Leia as fichas de todos os jogadores e escolha os titulares.</p>`)+field()+`<div class="panel">${groups.map(g=>`<p><b>${g.need} • ${g.name}</b> — ${g.topic}</p>`).join('')}</div>`;else if(s<10)app.innerHTML=groupPage(groups[s-4]);else if(s<14)app.innerHTML=(s===10?hero('Os bastidores do jogo','Ô, Ancelotti! Achou que era só escalar o time e partir pro abraço?!','<p>Até os maiores times precisam de uma comissão técnica de respeito! Conheça a função de cada profissional e escolha os personagens.</p>'):'')+staffPage(s-10);else if(s===14)app.innerHTML=market();else if(s===15)app.innerHTML=quizPage();else app.innerHTML=finalPage();nav();footer.classList.toggle("kickoff-footer",s===0);embedIcons(app);embedIcons(footer);save();runMatchAnimations();if(scroll){window.scrollTo(0,0);document.querySelector('#heading, main h2')?.focus({preventScroll:true})}}
 function closeDialog(){dialog.hidden=true;lastFocus?.focus();lastFocus=null}
 function readCard(i){let g=groups[state.step-4],c=g.cards[i];lastFocus=document.activeElement;sheet.innerHTML=`<button class="btn alt mini close" data-action="close" aria-label="Fechar ficha">✕</button><div class="eyebrow">${g.name} • ${esc(c[2])}</div>${playerArt(g,c,i,state.picks[g.key].includes(i))}<h2>${esc(c[0])}</h2>${['Qual é a habilidade do cria?','E o que isso tem a ver com meu futebol?','Pega a visão!','Resenha de vestiário'].map((h,j)=>`<h3>${h}</h3><p>${esc(c[j+3])}</p>`).join('')}<button class="btn full" data-action="readDone" data-i="${i}">Entendi! Voltar ao mercado</button>`;embedIcons(sheet);dialog.hidden=false;sheet.focus()}
 

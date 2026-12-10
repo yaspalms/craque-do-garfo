@@ -33,18 +33,19 @@ body{background:radial-gradient(ellipse at 50% 0,#153759 0,transparent 44%),var(
 @media(prefers-reduced-motion:reduce){.cover-hero,.cover-hero *,.cover-hero *::before,.cover-hero *::after,.kickoff-challenge,.footer.kickoff-footer .next,.footer.kickoff-footer .next::after{animation:none!important}.kickoff-lights,.kickoff-sweep,.footer.kickoff-footer .next::after{display:none}}
 
 /* V8 — transições de partida e comemoração, sem dependências externas. */
-#app.match-arrival > .hero:not(.cover-hero):not(.champion),#app.match-arrival > h2,#app.match-arrival > .panel,#app.match-arrival > details{animation:match-enter .48s cubic-bezier(.18,.75,.25,1) both}
-#app.match-arrival > .grid:not(.staff-final) > *{animation:card-enter .48s cubic-bezier(.2,.8,.25,1) both;animation-delay:var(--arrival-delay,0ms)}
-#app.match-arrival > .field{animation:match-enter .52s .08s both}
-#app.match-arrival[data-direction="back"]{--match-x:-17px}
-#app.match-arrival{--match-x:17px}
-@keyframes match-enter{from{opacity:.45;transform:translate(var(--match-x,0),12px)}to{opacity:1;transform:translate(0,0)}}
+#app.match-arrival > .hero:not(.cover-hero):not(.champion),#app.match-arrival > h2,#app.match-arrival > .panel,#app.match-arrival > details{animation:match-enter .85s cubic-bezier(.22,.65,.32,1) both}
+#app.match-arrival > .grid:not(.staff-final) > *{animation:card-enter .85s cubic-bezier(.22,.65,.32,1) both;animation-delay:var(--arrival-delay,0ms)}
+#app.match-arrival > .field{animation:match-enter .9s .08s both}
+#app.match-arrival[data-direction="back"]{--match-x:-5px}
+#app.match-arrival{--match-x:5px}
+@keyframes match-enter{from{opacity:.65;transform:translate(var(--match-x,0),5px)}to{opacity:1;transform:translate(0,0)}}
 @keyframes card-enter{from{opacity:.35;transform:translateY(14px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
-.match-wipe{position:fixed;inset:0;z-index:7;pointer-events:none;overflow:hidden}
-.match-wipe::before{content:'';position:absolute;inset:-15% -30%;background:linear-gradient(110deg,transparent 34%,#153b66b0 44%,#d6ff00a0 49%,#d6ff00d0 50%,#183b6660 54%,transparent 66%);transform:translateX(-115%);animation:match-wipe .46s ease-out both}
-.match-wipe.back::before{animation-name:match-wipe-back}
-@keyframes match-wipe{to{transform:translateX(115%)}}
-@keyframes match-wipe-back{from{transform:translateX(115%)}to{transform:translateX(-115%)}}
+/* Gradiente de página: cobertura suave e revelação da próxima tela. */
+.match-wipe{position:fixed;inset:0;z-index:7;pointer-events:none;overflow:hidden;display:none}
+.page-gradient{position:fixed;inset:0;z-index:100;pointer-events:auto;touch-action:none;background:radial-gradient(ellipse at 78% 22%,#345c56 0%,transparent 58%),linear-gradient(135deg,#001936 8%,#123e58 48%,#526d36 79%,#a7c941 100%);opacity:0;animation:page-gradient-fade 1.4s cubic-bezier(.45,0,.55,1) both;will-change:opacity}
+@keyframes page-gradient-fade{0%{opacity:0}45%,55%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.page-gradient{display:none!important;animation:none!important}}
+@media print{.page-gradient{display:none!important}}
 .sheet{animation:sheet-arrival .22s ease-out both}
 @keyframes sheet-arrival{from{opacity:.5;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 #app .feedback{animation:card-enter .3s ease-out both}
@@ -162,7 +163,6 @@ function runMatchAnimations(){
   app.dataset.direction=previous>s?'back':'forward';
   app.querySelectorAll(':scope > .grid > *').forEach((el,i)=>el.style.setProperty('--arrival-delay',Math.min(i,6)*45+'ms'));
   app.classList.add('match-arrival');
-  if(previous>=0&&changed&&s!==16){const wipe=document.createElement('div');wipe.className='match-wipe'+(previous>s?' back':'');wipe.setAttribute('aria-hidden','true');document.body.append(wipe);setTimeout(()=>wipe.remove(),520)}
  }
  if(s!==16)return;
  const champion=app.querySelector('.champion');
@@ -192,8 +192,17 @@ function downloadCertificate(){
  add('%PDF-1.4\n');obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');offsets[4]=length;add(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${W} /Height ${H} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`);add(Uint8Array.from(jpeg,c=>c.charCodeAt(0)));add('\nendstream\nendobj\n');const stream='q 842 0 0 595 0 0 cm /Im0 Do Q';obj(5,`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);const xref=length;add('xref\n0 6\n0000000000 65535 f \n'+offsets.slice(1).map(x=>String(x).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);const url=URL.createObjectURL(new Blob(chunks,{type:'application/pdf'}));const a=document.createElement('a');a.href=url;a.download='certificado-craque-do-garfo.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 
-function go(s){state.step=s;render(true)}
-document.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||b.disabled)return;let a=b.dataset.action,i=Number(b.dataset.i);if(a==='next'&&canNext())go(Math.min(16,state.step+1));else if(a==='back')go(Math.max(0,state.step-1));else if(a==='club'){state.club=i;render()}else if(a==='read')readCard(i);else if(a==='close')closeDialog();else if(a==='readDone'){let g=groups[state.step-4];if(!state.seen[g.key].includes(i))state.seen[g.key].push(i);closeDialog();render();app.querySelector(`[data-action="read"][data-i="${i}"]`)?.focus({preventScroll:true})}else if(a==='pick'){let g=groups[state.step-4],p=state.picks[g.key];if(p.includes(i))state.picks[g.key]=p.filter(x=>x!==i);else if(p.length<g.need&&state.seen[g.key].includes(i))p.push(i);render();app.querySelector(`[data-action="pick"][data-i="${i}"]`)?.focus({preventScroll:true})}else if(a==='staff'){state.staff[state.step-10]=i;render()}else if(a==='fav'){state.favs=state.favs.includes(i)?state.favs.filter(x=>x!==i):[...state.favs,i];b.setAttribute('aria-pressed',state.favs.includes(i));b.textContent=state.favs.includes(i)?'♥ Favoritada':'♡ Favoritar';save()}else if(a==='answer'&&state.answers.length===state.q){state.answers.push(b.dataset.v==='true');render()}else if(a==='quiznext'&&state.answers.length>state.q){state.q++;render(true)}else if(a==='retry'){state.q=0;state.answers=[];render(true)}else if(a==='market')go(14);else if(a==='download')downloadCertificate();else if(a==='reset'&&confirm('Recomeçar o jogo? Isso apaga as escolhas deste navegador.')){state=initial();certificateName='';render(true)}});
+let pageTransitioning=false;
+function smoothPageChange(change){
+ if(pageTransitioning)return;
+ if(motionPreference.matches){change();return;}
+ pageTransitioning=true;
+ const veil=document.createElement('div');veil.className='page-gradient';veil.setAttribute('aria-hidden','true');document.body.append(veil);
+ setTimeout(()=>{change()},700);
+ setTimeout(()=>{veil.remove();pageTransitioning=false},1450);
+}
+function go(s){if(s===state.step)return;smoothPageChange(()=>{state.step=s;render(true)})}
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||b.disabled||pageTransitioning)return;let a=b.dataset.action,i=Number(b.dataset.i);if(a==='next'&&canNext())go(Math.min(16,state.step+1));else if(a==='back')go(Math.max(0,state.step-1));else if(a==='club'){state.club=i;render()}else if(a==='read')readCard(i);else if(a==='close')closeDialog();else if(a==='readDone'){let g=groups[state.step-4];if(!state.seen[g.key].includes(i))state.seen[g.key].push(i);closeDialog();render();app.querySelector(`[data-action="read"][data-i="${i}"]`)?.focus({preventScroll:true})}else if(a==='pick'){let g=groups[state.step-4],p=state.picks[g.key];if(p.includes(i))state.picks[g.key]=p.filter(x=>x!==i);else if(p.length<g.need&&state.seen[g.key].includes(i))p.push(i);render();app.querySelector(`[data-action="pick"][data-i="${i}"]`)?.focus({preventScroll:true})}else if(a==='staff'){state.staff[state.step-10]=i;render()}else if(a==='fav'){state.favs=state.favs.includes(i)?state.favs.filter(x=>x!==i):[...state.favs,i];b.setAttribute('aria-pressed',state.favs.includes(i));b.textContent=state.favs.includes(i)?'♥ Favoritada':'♡ Favoritar';save()}else if(a==='answer'&&state.answers.length===state.q){state.answers.push(b.dataset.v==='true');render()}else if(a==='quiznext'&&state.answers.length>state.q){smoothPageChange(()=>{state.q++;render(true)})}else if(a==='retry'){smoothPageChange(()=>{state.q=0;state.answers=[];render(true)})}else if(a==='market')go(14);else if(a==='download')downloadCertificate();else if(a==='reset'&&confirm('Recomeçar o jogo? Isso apaga as escolhas deste navegador.')){state=initial();certificateName='';render(true)}});
 document.addEventListener('input',e=>{if(e.target.id==='certName'){certificateName=e.target.value;document.querySelector('.printname').textContent=certificateName||'Craque do Garfo'}});dialog.addEventListener('click',e=>{if(e.target===dialog)closeDialog()});document.addEventListener('keydown',e=>{if(dialog.hidden)return;if(e.key==='Escape')closeDialog();if(e.key==='Tab'){let els=Array.from(sheet.querySelectorAll('button:not(:disabled),a,input'));let first=els[0],last=els.at(-1);if(e.shiftKey&&(document.activeElement===first||document.activeElement===sheet)){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}});
 if(REFERENCES_URL){const a=document.createElement('a');a.href=REFERENCES_URL;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Referências científicas';document.getElementById('refs').append(a)}else document.getElementById('refs').textContent='Referências científicas • link pendente de revisão';
 render();
